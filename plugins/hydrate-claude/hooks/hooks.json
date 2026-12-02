@@ -9,10 +9,16 @@
     "PreCompact": [
       { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch\" claude-precompact", "timeout": 5 } ] }
     ],
+    "PostCompact": [
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch\" claude-postcompact", "timeout": 5 } ] }
+    ],
     "SessionStart": [
       { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch\" claude-session-start", "timeout": 3 } ] }
     ],
     "PostToolUse": [
+      { "matcher": "*", "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch\" claude-tool-post", "timeout": 3 } ] }
+    ],
+    "PostToolUseFailure": [
       { "matcher": "*", "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch\" claude-tool-post", "timeout": 3 } ] }
     ],
     "PreToolUse": [

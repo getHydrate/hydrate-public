@@ -31,9 +31,10 @@ packaging/claude-plugin/               <- marketplace root (publishes to hydrate
     └── bin/hydrate-launch             bootstrap: fetches per-platform binaries on first use
 ```
 
-The six hook events map to the six `claude-*` shims:
+The seven hook events map to the seven `claude-*` shims:
 `UserPromptSubmit`→claude-context, `Stop`→claude-capture,
-`PreCompact`→claude-precompact, `SessionStart`→claude-session-start,
+`PreCompact`→claude-precompact, `PostCompact`→claude-postcompact,
+`SessionStart`→claude-session-start,
 `PostToolUse`→claude-tool-post, `PreToolUse`→claude-tool-pre. `claude-tool-pre`
 is observe-only (config-gated on `tool_guard.enabled`, default off) — it never
 denies a tool call out of the box.
