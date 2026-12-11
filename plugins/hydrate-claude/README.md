@@ -25,10 +25,10 @@ packaging/claude-plugin/               <- marketplace root (publishes to hydrate
 ├── .claude-plugin/marketplace.json    catalog → source "./plugins/hydrate"
 └── plugins/hydrate/
     ├── .claude-plugin/plugin.json     manifest (name, version, component paths)
-    ├── hooks/hooks.json               6 events → ${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch <shim>
-    ├── .mcp.json                      ${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch --mcp
+    ├── hooks/hooks.json               6 events → ${CLAUDE_PLUGIN_ROOT}/scripts/hydrate-launch <shim>
+    ├── .mcp.json                      ${CLAUDE_PLUGIN_ROOT}/scripts/hydrate-launch --mcp
     ├── skills/hydrate-memory/         deliberate-use skill (namespaced /hydrate:hydrate-memory)
-    └── bin/hydrate-launch             bootstrap: fetches per-platform binaries on first use
+    └── scripts/hydrate-launch             bootstrap: fetches per-platform binaries on first use
 ```
 
 The seven hook events map to the seven `claude-*` shims:
@@ -41,7 +41,7 @@ denies a tool call out of the box.
 
 ## Binary delivery
 
-The ~40MB per-platform binaries are **not committed**. `bin/hydrate-launch`
+The ~40MB per-platform binaries are **not committed**. `scripts/hydrate-launch`
 fetches `hydrate-<ver>-<os>-<arch>.tar.gz` from `getHydrate/hydrate-public`
 releases into `${CLAUDE_PLUGIN_DATA}` (falling back to `~/.hydrate/plugin/bin`) on
 first use, then execs the real shim. The hook path is **fail-open** — a hook never
@@ -79,7 +79,7 @@ cannot:
 
 ## Graduating to the full install
 
-Because `bin/hydrate-launch` already downloads the full binary set, you can get the
+Because `scripts/hydrate-launch` already downloads the full binary set, you can get the
 full surface (statusline + the 14 `/hydrate-*` slash commands + the 3 agents +
 relay pre-approval + the always-on managed daemon) **with no second download**:
 

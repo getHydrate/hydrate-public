@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "hydrate": {
-      "command": "${CLAUDE_PLUGIN_ROOT}/bin/hydrate-launch",
+      "command": "${CLAUDE_PLUGIN_ROOT}/scripts/hydrate-launch",
       "args": ["--mcp"],
       "env": {}
     }
