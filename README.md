@@ -128,19 +128,21 @@ evidence are in [docs/RUNTIME_INTEGRATION.md](docs/RUNTIME_INTEGRATION.md).
 
 ## Quick install
 
-### macOS / Linux, Homebrew
-
-```sh
-brew tap getHydrate/hydrate
-brew install hydrate
-hydrate setup
-```
-
-### One-line installer (macOS / Linux)
+### macOS / Linux (recommended)
 
 ```sh
 curl -fsSL gethydrate.dev/install | sh
+hydrate setup
 ```
+
+### macOS / Linux, Homebrew
+
+```sh
+brew install getHydrate/hydrate/hydrate
+hydrate setup
+```
+
+Already on Homebrew? See [switching from Homebrew](INSTALL.md#switching-from-homebrew).
 
 ### Manual tarball (any platform)
 
