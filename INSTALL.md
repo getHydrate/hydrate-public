@@ -22,30 +22,20 @@ repo, then runs `hydrate doctor` at the end.
 
 ## macOS
 
-### Homebrew (recommended)
-
-```sh
-brew tap getHydrate/hydrate
-brew install hydrate
-hydrate setup           # interactive first-run wizard
-hydrate doctor          # 16-point health check
-```
-
-The tap pulls binaries from
-[hydrate-public Releases](https://github.com/getHydrate/hydrate-public/releases/latest);
-the formula handles arm64 vs amd64 automatically.
-
-### Alternative: the install script
+### The install script (recommended)
 
 ```sh
 curl -fsSL gethydrate.dev/install | sh
+hydrate setup           # interactive first-run wizard, including autostart
+hydrate doctor          # health check
 ```
 
 The script:
 
 1. Detects `darwin/arm64` vs `darwin/amd64`.
 2. Downloads the latest tarball from
-   [Releases](https://github.com/getHydrate/hydrate-public/releases).
+   [Releases](https://github.com/getHydrate/hydrate-public/releases)
+   and checks it against the release's `SHA256SUMS`.
 3. Installs the binaries to `~/.local/bin/`:
    - `hydrate`: management CLI
    - `hydrate-server`: local daemon (HTTP API + SSE dashboard)
@@ -54,20 +44,60 @@ The script:
    - `claude-capture`: Claude Code `Stop` hook
    - `claude-precompact`, `claude-session-start`, `claude-tool-{pre,post}`: additional hook shims
    - `codex-context`, `codex-capture`, `codex-session-start`: Codex equivalents
-   - `vibe-*`: Mistral Vibe shims (fork)
-4. Adds the hooks to `~/.claude/settings.json` (idempotent).
-5. Starts `hydrate-server` in the background and writes its port +
-   API key to `~/.hydrate/server.{port,key}`.
+   - `vibe-*`: Mistral Vibe shims
+4. Installs the local semantic embedder and its runtime library.
+5. Wires the hooks for every coding agent it finds (idempotent).
+6. Starts `hydrate-server` and writes its port and API key to
+   `~/.hydrate/server.{port,key}`.
 
-Confirm with:
+`hydrate setup` then sets the server to start at login, with a
+`PATH` that can reach `claude` and `codex`. To upgrade later, run the
+script again and then `hydrate server restart`.
+
+`doctor` checks PATH, hook registration, daemon liveness, key file
+permissions, MCP wiring, and runtime settings. Anything red has a
+one-line fix beside it.
+
+### Homebrew
 
 ```sh
+brew install getHydrate/hydrate/hydrate
+hydrate setup
 hydrate doctor
 ```
 
-`doctor` runs 16 checks covering PATH, hook registration, daemon
-liveness, key file permissions, MCP wiring, and runtime settings.
-Anything red has a one-line fix beside it.
+Homebrew still works, but it is no longer the recommended path. If you
+start the server with `brew services`, it runs with a bare system
+`PATH` and cannot find `claude` or `codex` to extract and summarise
+memory. Use `hydrate server install` (or the autostart step of
+`hydrate setup`) instead: it installs Hydrate's own service, which can.
+
+### Switching from Homebrew
+
+Your memory, licence and settings live in `~/.hydrate/`, which
+Homebrew never touches, so nothing is lost.
+
+```sh
+# 1. Stop and remove the Homebrew copy.
+brew services stop hydrate
+launchctl bootout gui/$(id -u)/sh.brew.hydrate 2>/dev/null
+rm -f ~/Library/LaunchAgents/sh.brew.hydrate.plist ~/Library/LaunchAgents/homebrew.mxcl.hydrate.plist
+brew uninstall hydrate
+brew untap gethydrate/hydrate
+
+# 2. Install with the script. It moves your hooks to ~/.local/bin.
+curl -fsSL gethydrate.dev/install | sh
+
+# 3. In a new terminal: turn on autostart, then check everything.
+hydrate setup
+hydrate doctor
+```
+
+If `brew services stop` says the formula has no service, carry on:
+the `launchctl` and `rm` lines remove Homebrew's service either way.
+If `which hydrate` does not print `~/.local/bin/hydrate`, add
+`export PATH="$HOME/.local/bin:$PATH"` to your shell profile and open
+a new terminal.
 
 ### First Claude Code session in a project
 
@@ -95,23 +125,28 @@ for the full mode table and safety notes.
 
 ## Linux
 
-### Homebrew on Linux
+### The install script (recommended)
 
 ```sh
-brew tap getHydrate/hydrate
-brew install hydrate
+curl -fsSL gethydrate.dev/install | sh
 hydrate setup
 hydrate doctor
 ```
 
-### Install script
-
-```sh
-curl -fsSL gethydrate.dev/install | sh
-```
-
 Detects `linux/arm64` vs `linux/amd64` and puts the binaries in
 `~/.local/bin/`. Make sure `~/.local/bin` is on your `PATH`.
+`hydrate setup` installs a `systemd --user` service for the server.
+
+### Homebrew on Linux
+
+```sh
+brew install getHydrate/hydrate/hydrate
+hydrate setup
+hydrate doctor
+```
+
+As on macOS, let `hydrate setup` (or `hydrate server install`) run the
+server rather than `brew services`.
 
 If your distro doesn't have `curl`, fetch the tarball manually
 from [Releases](https://github.com/getHydrate/hydrate-public/releases/latest),
@@ -137,8 +172,7 @@ Extract with `tar -xzf` (built into Windows 10 and later) into a directory on
 `%PATH%` (for example `%LOCALAPPDATA%\Hydrate\bin\`), then run the same
 `hydrate setup` and `hydrate doctor`.
 
-WSL users can take either the Linux Homebrew or install-script
-path instead, which is recommended if you want tmux-based
+WSL users can take the Linux install-script path instead, which is recommended if you want tmux-based
 orchestrations.
 
 ## MCP server setup
@@ -277,7 +311,7 @@ roadmap.
 | `~/.hydrate/auto-wiki/<slug>.dir` | dashboard discovery pointer (absolute wiki dir) |
 | `~/.hydrate/logs/auto-wiki.log` | wiki worker subprocess log |
 
-(Note: v0.6.0+ embeds a pure-Go tree-sitter runtime — no
+(Note: v0.6.0+ embeds a pure-Go tree-sitter runtime, so there is no
 `~/.hydrate/treesitter/` directory and no separate installer. The
 grammars ship in the `hydrate` binary, which is ~50 MB as a result.)
 
